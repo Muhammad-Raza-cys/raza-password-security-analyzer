@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Tool | Password Security Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <main class="main-content">
+
+        <header class="top-header">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 64 64" aria-label="Cybersecurity shield logo">
+                        <path d="M32 4 L55 13 V29 C55 44 45 55 32 60 C19 55 9 44 9 29 V13 Z"
+                              fill="#102C4B" stroke="#38BDF8" stroke-width="2.5"/>
+                        <path d="M32 15 L44 20 V30 C44 38 38 45 32 49 C26 45 20 38 20 30 V20 Z"
+                              fill="none" stroke="#38BDF8" stroke-width="2"/>
+                        <path d="M25 31 L30 36 L40 25"
+                              fill="none" stroke="#67E8F9" stroke-width="3"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="brand-text">
+                    <h1>CYBERSECURITY TOOL</h1>
+                    <p>PASSWORD SECURITY ANALYZER</p>
+                </div>
+            </div>
+
+            <div class="header-status">
+                <span class="status-dot"></span>
+                SECURITY ANALYSIS SYSTEM
+            </div>
+        </header>
+
+        <section class="hero">
+            <span class="hero-tag">INTELLIGENT PASSWORD ANALYSIS</span>
+            <h2>Password Strength Checker</h2>
+            <p>
+                Analyze password security, identify weaknesses,
+                and improve your digital protection.
+            </p>
+        </section>
+
+        <section class="checker-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Analyze Your Password</h2>
+                    <p>Enter a password to begin security assessment.</p>
+                </div>
+                <div class="lock-icon">🔐</div>
+            </div>
+
+            <form method="POST" action="/">
+
+                <label for="password">ENTER PASSWORD</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password..."
+                        maxlength="128"
+                        required
+                        autocomplete="off"
+                    >
+                    <button type="button" id="togglePassword">SHOW</button>
+                </div>
+
+                <div class="strength-area">
+                    <div class="strength-heading">
+                        <span>LIVE STRENGTH ANALYSIS</span>
+                        <span id="strengthText">Not tested</span>
+                    </div>
+
+                    <div class="strength-track">
+                        <div id="strengthBar"></div>
+                    </div>
+                </div>
+
+                <div class="requirements">
+                    <h3>Security Requirements</h3>
+                    <div class="requirements-grid">
+                        <p id="lengthCheck">○ At least 8 characters</p>
+                        <p id="uppercaseCheck">○ One uppercase letter</p>
+                        <p id="lowercaseCheck">○ One lowercase letter</p>
+                        <p id="numberCheck">○ One number</p>
+                        <p id="specialCheck">○ One special character</p>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="check-button">
+                        ANALYZE PASSWORD
+                    </button>
+
+                    <button type="button" id="resetButton" class="reset-button">
+                        RESET
+                    </button>
+                </div>
+
+            </form>
+
+            {% if checks %}
+
+                <div class="results">
+
+                    {% if checks.error %}
+
+                        <div class="warning">{{ checks.error }}</div>
+
+                    {% else %}
+
+                        <div class="results-heading">
+                            <span class="hero-tag">SECURITY ASSESSMENT REPORT</span>
+                            <h2>Analysis Results</h2>
+                        </div>
+
+                        {% if checks.common_password %}
+                            <div class="warning">
+                                This password was found in the common password dictionary.
+                            </div>
+                        {% elif checks.predictable_pattern %}
+                            <div class="warning">
+                                This password contains a predictable word.
+                            </div>
+                        {% endif %}
+
+                        <div class="result-summary">
+                            <span>OVERALL PASSWORD STRENGTH</span>
+                            <h2 class="{{ checks.strength|lower }}">
+                                {{ checks.strength }}
+                            </h2>
+                            <p>Security Score: {{ checks.score }}/5</p>
+                        </div>
+
+                        <h3>Security Verification</h3>
+
+                        <div class="result-checks">
+                            {% for key, value in checks.items() %}
+                                {% if key in ['length', 'uppercase', 'lowercase', 'number', 'special'] %}
+                                    <p>
+                                        {% if value %}
+                                            <span class="passed">✓</span>
+                                        {% else %}
+                                            <span class="failed">✗</span>
+                                        {% endif %}
+                                        {{ key|replace('_', ' ')|title }}
+                                    </p>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div class="entropy-card">
+                            <h3>Password Entropy Analysis</h3>
+                            <div class="entropy-value">
+                                {{ checks.entropy_bits }} bits
+                            </div>
+                            <p>Estimated Level: {{ checks.entropy_level }}</p>
+                            <small>
+                                Entropy is an estimate of password unpredictability,
+                                not a guarantee of security.
+                            </small>
+                        </div>
+
+                        <div class="recommendations">
+                            <h3>Security Recommendations</h3>
+                            <ul>
+                                {% for recommendation in checks.recommendations %}
+                                    <li>{{ recommendation }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="privacy-note">
+            <span>🛡️</span>
+            <div>
+                <h3>Privacy & Security</h3>
+                <p>
+                    Passwords are analyzed by this application and are not
+                    intentionally stored in project files. Avoid entering
+                    your real account passwords into demonstration tools.
+                </p>
+            </div>
+        </section>
+
+        
+<footer class="developer-footer">
+
+    <p class="project-label">CYBERSECURITY PROJECT</p>
+
+    <h2>Designed & Developed by</h2>
+
+    <h3>Muhammad Raza</h3>
+
+    <p class="developer-role">Cybersecurity Student</p>
+
+    <div class="footer-divider"></div>
+
+    <p class="footer-project">
+        PASSWORD SECURITY ANALYZER
+    </p>
+
+    <p class="footer-tech">
+        Built with Python & Flask
+    </p>
+
+</footer>
+
+    </main>
+
+    <script>
+
+        // Show and Hide Password
+
+        const passwordInput = document.getElementById("password");
+        const toggleButton = document.getElementById("togglePassword");
+
+        toggleButton.addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                toggleButton.textContent = "HIDE";
+            } else {
+                passwordInput.type = "password";
+                toggleButton.textContent = "SHOW";
+            }
+        });
+
+
+        // Live Password Strength
+
+        const strengthBar = document.getElementById("strengthBar");
+        const strengthText = document.getElementById("strengthText");
+
+        const requirements = {
+            length: document.getElementById("lengthCheck"),
+            uppercase: document.getElementById("uppercaseCheck"),
+            lowercase: document.getElementById("lowercaseCheck"),
+            number: document.getElementById("numberCheck"),
+            special: document.getElementById("specialCheck")
+        };
+
+        const commonPasswords = [
+            "123456", "password", "123456789",
+            "qwerty", "12345678", "111111",
+            "123123", "admin"
+        ];
+
+        const predictableWords = [
+            "admin", "password", "qwerty",
+            "welcome", "letmein"
+        ];
+
+        function updateRequirement(element, passed, label) {
+            element.textContent = (passed ? "✓ " : "○ ") + label;
+            element.classList.toggle("requirement-passed", passed);
+        }
+
+        passwordInput.addEventListener("input", function () {
+
+            const password = passwordInput.value;
+
+            const checks = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[^A-Za-z0-9\s]/.test(password)
+            };
+
+            updateRequirement(requirements.length, checks.length, "At least 8 characters");
+            updateRequirement(requirements.uppercase, checks.uppercase, "One uppercase letter");
+            updateRequirement(requirements.lowercase, checks.lowercase, "One lowercase letter");
+            updateRequirement(requirements.number, checks.number, "One number");
+            updateRequirement(requirements.special, checks.special, "One special character");
+
+            let score = Object.values(checks).filter(Boolean).length;
+
+            const lowerPassword = password.toLowerCase();
+
+            const predictable = predictableWords.some(
+                word => lowerPassword.includes(word)
+            );
+
+            const common = commonPasswords.includes(lowerPassword);
+
+            if (common || predictable) {
+                score = 0;
+            }
+
+            let strength = "Not tested";
+            let percentage = 0;
+
+            if (password.length > 0) {
+                if (score <= 2) {
+                    strength = "Weak";
+                    percentage = 25;
+                } else if (score <= 4) {
+                    strength = "Medium";
+                    percentage = 65;
+                } else {
+                    strength = "Strong";
+                    percentage = 100;
+                }
+            }
+
+            if (common || predictable) {
+                strength = "Weak";
+                percentage = 15;
+            }
+
+            strengthText.textContent = strength;
+            strengthBar.style.width = percentage + "%";
+            strengthBar.className = "";
+
+            if (strength !== "Not tested") {
+                strengthBar.classList.add(strength.toLowerCase());
+            }
+        });
+
+
+        // Reset Form
+
+        document.getElementById("resetButton").addEventListener("click", function () {
+            window.location.href = "/";
+        });
+
+
+        // Animated Particle Background
+
+        const canvas = document.getElementById("particleCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let particles = [];
+        const particleCount = 75;
+        const connectionDistance = 130;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            move() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+                ctx.fill();
+            }
+        }
+
+        function createParticles() {
+            particles = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance) {
+                        const opacity = 1 - distance / connectionDistance;
+
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${opacity * 0.25})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(particle => {
+                particle.move();
+                particle.draw();
+            });
+
+            connectParticles();
+            requestAnimationFrame(animateParticles);
+        }
+
+        resizeCanvas();
+        createParticles();
+        animateParticles();
+
+        window.addEventListener("resize", function () {
+            resizeCanvas();
+            createParticles();
+        });
+
+    </script>
+
+</body>
+</html>
